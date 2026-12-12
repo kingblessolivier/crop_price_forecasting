@@ -1,0 +1,53 @@
+{
+  "model": "hgb_all",
+  "params": {
+    "learning_rate": 0.03,
+    "max_leaf_nodes": 15,
+    "loss": "absolute_error"
+  },
+  "features": [
+    "f_log_price",
+    "f_months_since_obs",
+    "f_mom1",
+    "f_mom3",
+    "f_yoy",
+    "f_vol6",
+    "f_season_ly",
+    "f_rel_nat",
+    "f_nat_mom1",
+    "f_nat_season_ly",
+    "f_is_beans",
+    "f_month_sin",
+    "f_month_cos",
+    "f_harvest",
+    "f_lean",
+    "f_rain_anom",
+    "f_rain3m_anom",
+    "f_ndvi_anom",
+    "f_fx_mom1",
+    "f_fx_yoy",
+    "f_cpi_food_mom",
+    "f_cpi_food_yoy",
+    "f_cpi_cereal_yoy",
+    "f_nb_uga_rel",
+    "f_nb_bdi_rel",
+    "f_nb_ken_rel",
+    "f_nb_cod_rel",
+    "f_nb_uga_mom",
+    "f_wb_maize_mom3",
+    "f_wb_oil_mom3",
+    "f_wb_urea_mom3"
+  ],
+  "target": "log(next_month_price / last_price)",
+  "prediction": "last_price * exp(model output)",
+  "trained_on": "target months 2008-02 to 2024-12 (train + validation)",
+  "crops": [
+    "maize",
+    "beans_dry"
+  ],
+  "python": "3.12.10",
+  "scikit_learn": "1.9.1",
+  "pandas": "3.1.0",
+  "numpy": "2.5.4",
+  "seed": 42
+}

@@ -7,7 +7,8 @@ This document records each step of the project: what was done, why, and what we 
 | Class 1 — Choosing the right problem | Done | 1 |
 | Class 2 — Data preparation | Done (main dataset) | 2–6 |
 | Class 3 — Baseline model | Done | 7 |
-| Class 4 — Better features and models | In progress (external data cleaned) | 8–9 |
+| Class 4 — Better features and models | Done | 8–9 |
+| API, testing and presentation | Next | 10 |
 
 ---
 
@@ -380,10 +381,76 @@ These will be filled inside the model pipeline, fitted on training rows only, or
 
 ---
 
-## 9. Next steps
+## 9. Improved model (Class 4)
 
-- **Class 4 — Better features and models:**
-  - Predict the **change** from last month (or the ratio) instead of the price level, to remove the low bias.
-  - Join `external_market_monthly.csv` to the prices and build features with the safe lags: rainfall, NDVI, inflation, exchange rate, farming season, neighbour prices.
-  - Try tree-based models and compare all of them against the last-value baseline.
-- Build the API, test it, and prepare the final presentation.
+### 9.1 What we changed
+
+1. **New target.** Instead of predicting the price itself, the model predicts the **change** from the last price: `log(next month / last price)`. The forecast is then `last price × exp(change)`. This fixes the baseline's "predicts too low" problem, because the model no longer has to learn the price level from older, cheaper years.
+2. **New features**, all using only information available at forecast time:
+
+| Group | Features |
+| --- | --- |
+| Price history | Change over 1, 3 and 12 months; volatility over 6 months; months since the last survey; price level |
+| Position vs the country | Market price vs the national median this month; national price change over the last month |
+| Seasonality | Last year's change into the same month (market and national); target month; harvest and lean months |
+| Weather and crops | Rainfall vs normal (1 and 3 months); vegetation (NDVI) vs normal |
+| Economy | Exchange-rate change (1 and 12 months); food and cereal inflation (CPI, 1-month lag) |
+| Trade | Uganda, Burundi, Kenya and DR Congo prices vs Rwanda's (1-month lag); Uganda's price change |
+| World | 3-month change in world maize, crude oil and urea prices (1-month lag) |
+
+3. **Models compared**, each trained twice, once on price and calendar features only and once with all features:
+   - **Ridge regression:** linear regression with a penalty that keeps weights small.
+   - **Gradient boosting:** many small decision trees, each correcting the errors of the previous ones. It handles missing values and non-linear patterns on its own.
+
+### 9.2 How we tuned and chose the model fairly
+
+- **Time-series cross-validation** inside the training period: train on all years before 2019 and test on 2019; then train up to 2019 and test on 2020; and so on up to 2023. Settings are tuned on these five folds.
+- The model is chosen on the **validation year (2024)**.
+- Only then is the chosen model refitted on 2008–2024 and scored **once** on the test period (January 2025 – August 2026).
+- The rows are exactly the same as in the baseline, so the numbers can be compared directly.
+
+### 9.3 Results (test set, January 2025 – August 2026)
+
+| Model | Maize MAE | Beans MAE | Both MAE | vs last value |
+| --- | --- | --- | --- | --- |
+| Last value (baseline to beat) | 57.5 | 94.5 | 76.4 | — |
+| Baseline linear regression (Class 3) | 62.6 | 100.7 | 82.0 | 7% worse |
+| Ridge, price features | 54.6 | 90.7 | 73.0 | 4% better |
+| Ridge, all features | 55.5 | 89.3 | 72.7 | 5% better |
+| Gradient boosting, price features | 52.5 | 83.6 | 68.3 | 11% better |
+| **Gradient boosting, all features (chosen)** | **52.5** | **80.3** | **66.7** | **13% better** |
+
+MAE is in RWF/kg. The chosen model's average error is **9.4%** of the price, against 11.0% for last value. Its bias falls from −33 RWF/kg (baseline regression) to −10 RWF/kg.
+
+![Dry beans model](figures/model_beans_dry.png)
+
+**The success criterion from the problem brief is met:** the model beats last month's price on the untouched test period, for both crops.
+
+### 9.4 What we learned
+
+1. **Predicting the change was the biggest gain.** Even the simple Ridge model beats the baseline once it predicts change instead of level.
+2. **The most useful information is the market's position against the national price.** A market that is much more expensive than the rest of the country tends to come back down, and the reverse.
+3. **Recent national movement and the season come next**, followed by Uganda's prices, food inflation and the exchange rate.
+4. **External data helps, but only a little.** Adding it improved the gradient-boosting model from 68.3 to 66.7 MAE on the test set (about 2%), and it helped beans more than maize. In cross-validation over 2019–2023, however, the price-only model was slightly better. We are reporting this openly: the external data's benefit is small and not yet certain.
+5. **Shocks are still hard to predict.** The largest errors are sudden jumps, for example beans in Gatore from 650 to 1,175 RWF/kg in April 2026. The model wins by a large margin around harvest (January: 76 vs 112 MAE) but is slightly worse in May, July, October and November.
+
+![Feature importance](figures/feature_importance.png)
+
+### 9.5 Deliverables produced
+
+| File | Content |
+| --- | --- |
+| `src/features/build_features.py` | Builds the feature table with safe lags |
+| `src/models/train.py` | Cross-validation, tuning, model comparison and final model |
+| `Data/processed/features.csv` | Feature table (11,567 rows) |
+| `docs/model_report.md` | Full results, tuned settings, error analysis |
+| `reports/model_*.csv`, `reports/feature_importance.csv` | All metrics, predictions and importance |
+| `models/forecast_model.joblib`, `models/forecast_model.json` | Final model and its feature list, for the API |
+
+---
+
+## 10. Next steps
+
+- **API:** a small web service that takes a crop and a market and returns next month's forecast with its typical error.
+- **Testing:** unit tests for the cleaning, features and API; check that rerunning the pipeline reproduces the same numbers.
+- **Presentation:** slides built from this report.

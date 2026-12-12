@@ -1,0 +1,85 @@
+{
+  "rows": 11567,
+  "rows_per_split": {
+    "beans_dry": {
+      "train": 5483,
+      "test": 341,
+      "validation": 186
+    },
+    "maize": {
+      "train": 5044,
+      "test": 329,
+      "validation": 184
+    }
+  },
+  "price_features": [
+    "f_log_price",
+    "f_months_since_obs",
+    "f_mom1",
+    "f_mom3",
+    "f_yoy",
+    "f_vol6",
+    "f_season_ly",
+    "f_rel_nat",
+    "f_nat_mom1",
+    "f_nat_season_ly",
+    "f_is_beans"
+  ],
+  "calendar_features": [
+    "f_month_sin",
+    "f_month_cos",
+    "f_harvest",
+    "f_lean"
+  ],
+  "external_features": [
+    "f_rain_anom",
+    "f_rain3m_anom",
+    "f_ndvi_anom",
+    "f_fx_mom1",
+    "f_fx_yoy",
+    "f_cpi_food_mom",
+    "f_cpi_food_yoy",
+    "f_cpi_cereal_yoy",
+    "f_nb_uga_rel",
+    "f_nb_bdi_rel",
+    "f_nb_ken_rel",
+    "f_nb_cod_rel",
+    "f_nb_uga_mom",
+    "f_wb_maize_mom3",
+    "f_wb_oil_mom3",
+    "f_wb_urea_mom3"
+  ],
+  "missing_pct": {
+    "f_log_price": 0.0,
+    "f_months_since_obs": 0.0,
+    "f_mom1": 8.2,
+    "f_mom3": 11.8,
+    "f_yoy": 24.3,
+    "f_vol6": 12.2,
+    "f_season_ly": 28.7,
+    "f_rel_nat": 0.0,
+    "f_nat_mom1": 0.7,
+    "f_nat_season_ly": 7.8,
+    "f_is_beans": 0.0,
+    "f_month_sin": 0.0,
+    "f_month_cos": 0.0,
+    "f_harvest": 0.0,
+    "f_lean": 0.0,
+    "f_rain_anom": 0.0,
+    "f_rain3m_anom": 0.0,
+    "f_ndvi_anom": 0.0,
+    "f_fx_mom1": 0.0,
+    "f_fx_yoy": 0.0,
+    "f_cpi_food_mom": 8.3,
+    "f_cpi_food_yoy": 14.0,
+    "f_cpi_cereal_yoy": 14.0,
+    "f_nb_uga_rel": 9.5,
+    "f_nb_bdi_rel": 0.5,
+    "f_nb_ken_rel": 1.2,
+    "f_nb_cod_rel": 1.5,
+    "f_nb_uga_mom": 10.0,
+    "f_wb_maize_mom3": 0.0,
+    "f_wb_oil_mom3": 0.0,
+    "f_wb_urea_mom3": 0.0
+  }
+}
