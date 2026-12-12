@@ -1,0 +1,16 @@
+iso3,country,ticker,full_name,units,food_index_weight,data_coverage,r2_imputation
+RWA,Rwanda,bananas,Bananas,KG,1,22.22%,0.81
+RWA,Rwanda,beans,Beans (dry),KG,1,26.71%,0.88
+RWA,Rwanda,cabbage,Cabbage,KG,1,15.77%,0.9
+RWA,Rwanda,cassava,Cassava,KG,1,20.32%,0.92
+RWA,Rwanda,cassava_flour,Cassava flour,KG,1,24.96%,0.82
+RWA,Rwanda,cassava_leaves,Cassava leaves,KG,1,11.59%,0.89
+RWA,Rwanda,exchange_rate_unofficial,Unofficial exchange rate (Parallel-market Estimate)(FAO GIEWS completed with Int. Forex),USD/LCU,0,100%,n/a
+RWA,Rwanda,food_price_index,Food Price Index,"LCU, Indexed, January 2018 = 1",Laspeyres,20.49%,0.93
+RWA,Rwanda,maize,Maize,KG,0.5,26.4%,0.92
+RWA,Rwanda,maize_fao,Maize,Kg,0.5,3.98%,0.99
+RWA,Rwanda,maize_flour,Maize flour,KG,1,26.26%,0.94
+RWA,Rwanda,meat_beef,Meat (beef),KG,1,19.34%,0.99
+RWA,Rwanda,potatoes,Potatoes (Irish),KG,1,25.95%,0.89
+RWA,Rwanda,rice,Rice (local),KG,1,15.34%,0.96
+RWA,Rwanda,sorghum,Sorghum,KG,1,25.23%,0.84
