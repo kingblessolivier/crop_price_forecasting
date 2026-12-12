@@ -7,7 +7,7 @@ This document records each step of the project: what was done, why, and what we 
 | Class 1 — Choosing the right problem | Done | 1 |
 | Class 2 — Data preparation | Done (main dataset) | 2–6 |
 | Class 3 — Baseline model | Done | 7 |
-| Class 4 — Better features and models | Next | 8 |
+| Class 4 — Better features and models | In progress (external data reviewed) | 8–9 |
 
 ---
 
@@ -295,11 +295,55 @@ On the validation year (2024) the linear regression beat last value for maize (M
 
 ---
 
-## 8. Next steps
+## 8. External data review (preparing Class 4)
+
+The baseline showed that past prices alone are not enough. We reviewed every supporting dataset to decide which can add useful information **without leaking the future**.
+
+### 8.1 The leakage rule for external data
+
+The forecast is made at the end of month *t* for month *t+1*. A feature may only use values that were **published** by the end of month *t*:
+
+- Rainfall, vegetation and exchange rates are available within days, so month *t* values can be used.
+- The Consumer Price Index (CPI) for month *t* is published during month *t+1*, so only month *t−1* CPI can be used.
+- Any column holding future values must be removed.
+
+### 8.2 Review of each dataset
+
+| Dataset | Coverage | Detail level | Decision | Reason |
+| --- | --- | --- | --- | --- |
+| Rainfall (CHIRPS) | 1981 – Nov 2026, every 10 days | Province and district | **Use** | Rain drives harvests, and harvests drive prices. The rain anomaly vs the long-term average shows drought or flooding |
+| Vegetation index (NDVI) | 2002 – Nov 2026, every 10 days | Province and district | **Use** | Measures crop health before harvest, which gives an early signal of supply |
+| CPI (NISR) | Feb 2009 – Oct 2026, monthly | National, urban, rural | **Use** (1-month lag) | General inflation explains why prices nearly tripled since 2008, which is the cause of the baseline's low bias |
+| Exchange rate (World Bank) | Jan 2007 – Dec 2026, monthly | National (same value in every market) | **Use** | A weaker franc makes imported food and fuel more expensive |
+| Uganda / Burundi / Kenya / DR Congo prices (WFP) | to Sep–Nov 2026 | Market | **Later** | Cross-border trade affects maize and beans. Tanzania stops in 2022, so it cannot be used for the test period |
+| World Bank Pink Sheet | 1960 – Nov 2026, monthly | World | **Later** | World maize, crude oil and fertilizer prices. Weak link to local bean prices |
+| FEWS NET prices | 2011 – Nov 2026 | 28 markets | **Do not use as a feature** | Same source as our WFP data (Ministry of Agriculture, same markets). It also contains a `value_one_year_ahead` column, which is future information |
+| World Bank RTFP prices | 2007 – Nov 2026 | Market | **Do not use** | Model-filled version of the same market prices, including spatially interpolated values. Using it would leak information from the target |
+| FEWS NET trade flows | 2015 – Jun 2026 | Border points | **Skip for MVP** | Ends before the test period does and needs heavy processing |
+
+### 8.3 Checks done
+
+- **Join key for rainfall and NDVI:** the district names in our price data match the official district list, which links to the codes in the rainfall and NDVI files (e.g. Nyarugenge → `RW11`). One market, Gisenyi, has no district in the WFP file. Its location shows it is in Rubavu district, so it will be mapped by hand and logged.
+- **Exchange-rate files:** the folders `rtfx/` and `Exxhange_rates/` contain identical files. We use the latest version (8 December 2026).
+- **Rainfall status:** the most recent 10-day periods (from November 2026) are marked *preliminary*. They fall after our test period and do not affect results.
+- **CPI start:** CPI begins in February 2009, so models that use it are trained from March 2009 onward.
+
+### 8.4 Features planned from external data
+
+| Feature | Built from |
+| --- | --- |
+| Rainfall this month and last 3 months, as % of the long-term average | Rainfall, by district |
+| Vegetation index vs its long-term average | NDVI, by district |
+| Food inflation (rural food CPI change over 1 and 12 months), lagged 1 month | CPI |
+| Exchange-rate change over 1 and 12 months | Exchange rate |
+
+---
+
+## 9. Next steps
 
 - **Class 4 — Better features and models:**
   - Predict the **change** from last month (or the ratio) instead of the price level, to remove the low bias.
   - Add the national median price, inflation (CPI), rainfall and vegetation index as features.
   - Try tree-based models and compare all of them against the last-value baseline.
-- Clean and align the supporting datasets (rainfall, NDVI, CPI, exchange rate) to a monthly, province-level calendar.
+- Clean rainfall, NDVI, CPI and exchange rate into one monthly table (district level for rainfall and NDVI), with a data-quality log like the one for prices.
 - Build the API, test it, and prepare the final presentation.
