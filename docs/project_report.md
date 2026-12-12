@@ -7,7 +7,7 @@ This document records each step of the project: what was done, why, and what we 
 | Class 1 — Choosing the right problem | Done | 1 |
 | Class 2 — Data preparation | Done (main dataset) | 2–6 |
 | Class 3 — Baseline model | Done | 7 |
-| Class 4 — Better features and models | In progress (external data reviewed) | 8–9 |
+| Class 4 — Better features and models | In progress (external data cleaned) | 8–9 |
 
 ---
 
@@ -337,13 +337,53 @@ The forecast is made at the end of month *t* for month *t+1*. A feature may only
 | Food inflation (rural food CPI change over 1 and 12 months), lagged 1 month | CPI |
 | Exchange-rate change over 1 and 12 months | Exchange rate |
 
+### 8.5 External data cleaning
+
+One script, `python src/data/clean_external.py`, cleans all external datasets with the same rules as the price data: raw files unchanged, checksums recorded, every decision logged, nothing invented.
+
+| Dataset | What the script does |
+| --- | --- |
+| Rainfall | Keeps district level; sums the three 10-day periods into a month; adds rain as % of normal for the month and for the last 3 months |
+| NDVI | Keeps district level; averages the 10-day values into a month; adds NDVI as % of normal |
+| Both | District `RW36` (Rusizi) appears as two areas (27 and 2 pixels). They are combined with a pixel-weighted average |
+| CPI | Reads the Excel tables; keeps general, food and cereals indices for national, urban and rural areas (9 series); fixes the last date (10 Oct 2026 → 1 Oct 2026) |
+| Exchange rate | Keeps one national series (identical in all 112 markets); flags December 2026 as an unfinished month |
+| Neighbour prices | Uses WFP's USD price so currencies can be compared; keeps plain maize and beans per kg; takes the median across markets each month |
+| Pink Sheet | Keeps world maize, wheat, rice, crude oil, urea and DAP prices. Sorghum is dropped because it stops in August 2020 |
+| Market map | Links all 108 markets to their district code. Gisenyi is assigned to Rubavu by location |
+
+**Information added because it was missing from every file:** the Rwandan farming calendar. Season A runs Sep–Feb, season B Mar–Jun and season C Jul–Aug. Harvest months are Dec–Feb and Jun–Jul; lean months are Mar–May and Sep–Nov. Prices usually fall at harvest and rise in lean months. The calendar depends only on the month, so it cannot leak future information.
+
+**Gaps filled:** 57 country-months of neighbour prices had a gap of 3 months or less. They were filled by carrying the last known value forward, which uses only the past. Every filled value is flagged.
+
+**Gaps left empty, because no honest value exists:**
+
+| Column | Missing (2008 – Aug 2026) | Why |
+| --- | --- | --- |
+| CPI (all 9 series) | 5.8% | CPI starts in February 2009 |
+| Tanzania prices | 61% | Series stops in December 2022 |
+| Uganda maize | 10.7% | Series starts in 2010 |
+| Burundi beans | 2.7% | Stops in November 2025, so March–August 2026 is empty |
+| Kenya maize and beans | 2–3% | 7–10 month gap in 2022 |
+
+These will be filled inside the model pipeline, fitted on training rows only, or the column will not be used.
+
+**Result:** `Data/processed/external_market_monthly.csv`: 108 markets × 252 months (Jan 2006 – Dec 2026) = 27,216 rows and 62 columns, ready to join with the prices on market and month. Rainfall, NDVI, exchange rate and world prices have no missing values in the study period.
+
+| File | Content |
+| --- | --- |
+| `src/data/clean_external.py` | Reproducible cleaning script |
+| `Data/processed/external_market_monthly.csv` | All external data per market and month |
+| `Data/processed/*_monthly.csv` | One clean file per source |
+| `docs/external_data_quality_log.md` | Data-quality log (issue → evidence → decision), missing % and checksums |
+| `docs/external_data_dictionary.md` | Meaning, unit and safe lag of every column |
+
 ---
 
 ## 9. Next steps
 
 - **Class 4 — Better features and models:**
   - Predict the **change** from last month (or the ratio) instead of the price level, to remove the low bias.
-  - Add the national median price, inflation (CPI), rainfall and vegetation index as features.
+  - Join `external_market_monthly.csv` to the prices and build features with the safe lags: rainfall, NDVI, inflation, exchange rate, farming season, neighbour prices.
   - Try tree-based models and compare all of them against the last-value baseline.
-- Clean rainfall, NDVI, CPI and exchange rate into one monthly table (district level for rainfall and NDVI), with a data-quality log like the one for prices.
 - Build the API, test it, and prepare the final presentation.

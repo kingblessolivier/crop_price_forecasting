@@ -1,0 +1,281 @@
+{
+  "created_utc": "2026-12-12T09:59:45+00:00",
+  "python": "3.12.10",
+  "pandas": "3.1.0",
+  "numpy": "2.5.4",
+  "period": [
+    "2006-01",
+    "2026-12"
+  ],
+  "rows_joined": 27216,
+  "raw_sha256": {
+    "Data/External_data/admin/rwa_admin_boundaries.xlsx": "f104917d082d63da64c960220431de1312e5011196b6ddfc0f90b6583ddbd660",
+    "Data/External_data/rainfall/rwa-rainfall-subnat-full.csv": "f973a238e8705d2b753ac0246f919bae7d17be681dd98f32a06e0e3df1a79b68",
+    "Data/External_data/ndvi/rwa-ndvi-subnat-full.csv": "374f1fe6248627ca1eeae45f059bee72c367f9fc058e6bda8afd31d7788baa6c",
+    "Data/External_data/cpi/CPI_time_series_October_2026.xls": "9c0395407f9d4fa1781979168eca77a3b127b51b67ddb57220ec7893093c1dc3",
+    "Data/External_data/rtfx/RWA_RTFX_mkt_2007_2026-12-08.csv": "e9a40d3fbfc445c81b2efb88c130c5679380d0b18310bd7c59ba0b0dfc5ea67a",
+    "Data/External_data/Exxhange_rates/RWA_RTFX_mkt_2007_2026-12-08/RWA_RTFX_mkt_2007_2026-12-08.csv": "e9a40d3fbfc445c81b2efb88c130c5679380d0b18310bd7c59ba0b0dfc5ea67a",
+    "Data/External_data/neighbors/wfp_food_prices_uga.csv": "bc415a3610d3596029732a2517ef84e42efa5373c922cf89300c996a66de89bd",
+    "Data/External_data/neighbors/wfp_food_prices_bdi.csv": "01ccbd06a9e807b11da9bc77c1d166a5981f44d53208ad0675954171d16a10b2",
+    "Data/External_data/neighbors/wfp_food_prices_ken.csv": "d23fa99460374117556e275558b1c735e40f04f6833c2a7e46998bd20d2fe60a",
+    "Data/External_data/neighbors/wfp_food_prices_cod.csv": "100b18762b5f0e4e13b7683f258e08962c3f33e8b75f541090e1e51297ed05ec",
+    "Data/External_data/neighbors/wfp_food_prices_tza.csv": "55324dfa1923f73b7e795d18c1ed45496ca2bc4be4d3e6ac98d17472a49fd489",
+    "Data/External_data/pinksheet/CMO-Historical-Data-Monthly.xlsx": "d7a0549513bec7dc4e3d86973f9ff723082cfd045b2c4a3283b6a4088ecc4e14"
+  },
+  "recommended_lag_months": {
+    "rain_mm": 0,
+    "rain_avg_mm": 0,
+    "rain_anom_pct": 0,
+    "rain_3m_mm": 0,
+    "rain_3m_anom_pct": 0,
+    "ndvi": 0,
+    "ndvi_avg": 0,
+    "ndvi_anom_pct": 0,
+    "cpi_national_general": 1,
+    "cpi_national_food": 1,
+    "cpi_national_cereals": 1,
+    "cpi_urban_general": 1,
+    "cpi_urban_food": 1,
+    "cpi_urban_cereals": 1,
+    "cpi_rural_general": 1,
+    "cpi_rural_food": 1,
+    "cpi_rural_cereals": 1,
+    "fx_rwf_per_usd": 0,
+    "nb_bdi_beans_usd_kg": 1,
+    "nb_bdi_maize_usd_kg": 1,
+    "nb_cod_beans_usd_kg": 1,
+    "nb_cod_maize_usd_kg": 1,
+    "nb_ken_beans_usd_kg": 1,
+    "nb_ken_maize_usd_kg": 1,
+    "nb_tza_beans_usd_kg": 1,
+    "nb_tza_maize_usd_kg": 1,
+    "nb_uga_beans_usd_kg": 1,
+    "nb_uga_maize_usd_kg": 1,
+    "wb_maize_usd_mt": 1,
+    "wb_wheat_usd_mt": 1,
+    "wb_rice_usd_mt": 1,
+    "wb_crude_oil_usd_bbl": 1,
+    "wb_urea_usd_mt": 1,
+    "wb_dap_usd_mt": 1
+  },
+  "missing_pct_2008_2026_08": {
+    "rain_mm": 0.0,
+    "rain_avg_mm": 0.0,
+    "rain_anom_pct": 0.0,
+    "rain_3m_mm": 0.0,
+    "rain_3m_anom_pct": 0.0,
+    "ndvi": 0.0,
+    "ndvi_avg": 0.0,
+    "ndvi_anom_pct": 0.0,
+    "cpi_national_general": 5.8,
+    "cpi_national_food": 5.8,
+    "cpi_national_cereals": 5.8,
+    "cpi_urban_general": 5.8,
+    "cpi_urban_food": 5.8,
+    "cpi_urban_cereals": 5.8,
+    "cpi_rural_general": 5.8,
+    "cpi_rural_food": 5.8,
+    "cpi_rural_cereals": 5.8,
+    "fx_rwf_per_usd": 0.0,
+    "nb_bdi_beans_usd_kg": 2.7,
+    "nb_bdi_maize_usd_kg": 0.0,
+    "nb_cod_beans_usd_kg": 0.0,
+    "nb_cod_maize_usd_kg": 1.8,
+    "nb_ken_beans_usd_kg": 1.8,
+    "nb_ken_maize_usd_kg": 3.1,
+    "nb_tza_beans_usd_kg": 61.2,
+    "nb_tza_maize_usd_kg": 61.2,
+    "nb_uga_beans_usd_kg": 4.0,
+    "nb_uga_maize_usd_kg": 10.7,
+    "wb_maize_usd_mt": 0.0,
+    "wb_wheat_usd_mt": 0.0,
+    "wb_rice_usd_mt": 0.0,
+    "wb_crude_oil_usd_bbl": 0.0,
+    "wb_urea_usd_mt": 0.0,
+    "wb_dap_usd_mt": 0.0
+  },
+  "log": [
+    {
+      "step": 1,
+      "dataset": "Market map",
+      "issue": "Market without a district",
+      "evidence": "1 market(s) have admin2 'Administrative unit not available': Gisenyi (lat -1.7, lon 29.26)",
+      "decision": "Assign by location: Gisenyi is the main town of Rubavu district"
+    },
+    {
+      "step": 2,
+      "dataset": "Market map",
+      "issue": "Join key between prices and rainfall/NDVI",
+      "evidence": "All 108 markets matched one of 30 official districts by name",
+      "decision": "Use the district code (e.g. RW11) to join rainfall and NDVI"
+    },
+    {
+      "step": 3,
+      "dataset": "Rainfall",
+      "issue": "Raw structure",
+      "evidence": "59,508 rows of 10-day rainfall (mm), 1981-01 to 2026-11, province and district levels; no exact duplicates (0)",
+      "decision": "Use district level (30 districts) so each market gets local rain"
+    },
+    {
+      "step": 4,
+      "dataset": "Rainfall",
+      "issue": "District code appears twice",
+      "evidence": "Code(s) RW36 have two areas (adm_id: pixels {1011443: 2, 1011471: 27}) on the same dates",
+      "decision": "Combine into one value per district and date, weighted by pixels"
+    },
+    {
+      "step": 5,
+      "dataset": "Rainfall",
+      "issue": "10-day periods per month",
+      "evidence": "0 district-months do not have exactly 3 periods",
+      "decision": "Monthly rain = sum of the 3 periods; incomplete months left empty"
+    },
+    {
+      "step": 6,
+      "dataset": "Rainfall",
+      "issue": "Range check",
+      "evidence": "0 negative monthly totals; max 381 mm",
+      "decision": "Values are physically plausible; no change"
+    },
+    {
+      "step": 7,
+      "dataset": "Rainfall",
+      "issue": "Preliminary values",
+      "evidence": "30 district-months contain preliminary periods (from 2026-11)",
+      "decision": "Keep and flag (rain_prelim). They fall after the test period"
+    },
+    {
+      "step": 8,
+      "dataset": "Rainfall",
+      "issue": "Anomaly features",
+      "evidence": "Source gives a long-term average per period (rfh_avg)",
+      "decision": "Add rain_anom_pct (month vs normal) and 3-month total and anomaly. The 3-month window looks back only"
+    },
+    {
+      "step": 9,
+      "dataset": "NDVI",
+      "issue": "Raw structure",
+      "evidence": "31,608 rows of 10-day NDVI, 2002-07 to 2026-11; no exact duplicates (0)",
+      "decision": "Use district level (30 districts)"
+    },
+    {
+      "step": 10,
+      "dataset": "NDVI",
+      "issue": "District code appears twice",
+      "evidence": "Code(s) RW36 have two areas (adm_id: pixels {1011443: 2, 1011471: 27}) on the same dates",
+      "decision": "Combine into one value per district and date, weighted by pixels"
+    },
+    {
+      "step": 11,
+      "dataset": "NDVI",
+      "issue": "Missing 10-day periods",
+      "evidence": "30 district-months have fewer than 3 periods",
+      "decision": "Monthly NDVI = mean of available periods; count kept in ndvi_n_dekads so the model step can judge them"
+    },
+    {
+      "step": 12,
+      "dataset": "NDVI",
+      "issue": "Range check",
+      "evidence": "0 values outside the valid range -1 to 1",
+      "decision": "No change needed"
+    },
+    {
+      "step": 13,
+      "dataset": "CPI",
+      "issue": "Workbook layout",
+      "evidence": "Excel tables with titles, weights and one column per month; 3 areas (national, urban, rural)",
+      "decision": "Extract general, food and bread & cereals indices (9 series)"
+    },
+    {
+      "step": 14,
+      "dataset": "CPI",
+      "issue": "Coverage",
+      "evidence": "2009-02 to 2026-10, 213 months, 0 gaps, 0 missing values. Last header date is 2026-10-10 instead of the 1st",
+      "decision": "Normalise dates to the 1st of the month. 2008 has no CPI: left empty, models using CPI start in 2009"
+    },
+    {
+      "step": 15,
+      "dataset": "CPI",
+      "issue": "Publication delay",
+      "evidence": "Month t CPI is published by NISR during month t+1",
+      "decision": "Recommended lag 1 month in the feature step"
+    },
+    {
+      "step": 16,
+      "dataset": "Exchange rate",
+      "issue": "Duplicate folders",
+      "evidence": "rtfx/ and Exxhange_rates/ hold the same file (SHA-256 equal: True); 2026-11-17 and 2026-12-08 versions",
+      "decision": "Use rtfx/ 2026-12-08 (latest); raw folders left as they are"
+    },
+    {
+      "step": 17,
+      "dataset": "Exchange rate",
+      "issue": "Market-level rows",
+      "evidence": "112 markets, but the rate is identical in every market each month (max spread 0.00 RWF)",
+      "decision": "Keep one national series (RWF per USD)"
+    },
+    {
+      "step": 18,
+      "dataset": "Exchange rate",
+      "issue": "Current month",
+      "evidence": "File dated 2026-12-08 includes December 2026, an unfinished month",
+      "decision": "Keep and flag (fx_partial_month); after the test period"
+    },
+    {
+      "step": 19,
+      "dataset": "Neighbours",
+      "issue": "Different currencies and product names",
+      "evidence": "Prices in BIF, CDF, KES, TZS, UGX; maize and beans appear under several names and varieties",
+      "decision": "Use WFP's USD price; keep retail, per-kg, plain maize (Maize, Maize (white), Maize (white, dry)) and beans (Beans, Beans (dry)); other varieties excluded"
+    },
+    {
+      "step": 20,
+      "dataset": "Neighbours",
+      "issue": "Many markets per country",
+      "evidence": "Each country has many markets with their own outliers",
+      "decision": "One national value per month = median USD price across markets (robust to single bad prices); n_markets kept"
+    },
+    {
+      "step": 21,
+      "dataset": "Neighbours",
+      "issue": "Coverage",
+      "evidence": "bdi beans 2003-01..2025-11; bdi maize 2007-01..2026-10; cod beans 2007-01..2026-09; cod maize 2008-05..2026-09; ken beans 2006-01..2026-11; ken maize 2006-01..2026-11; tza beans 2016-01..2022-12; tza maize 2016-01..2022-12; uga beans 2008-10..2026-10; uga maize 2010-01..2026-10",
+      "decision": "Tanzania ends in 2022, so it cannot help in the test period; kept for completeness, excluded from the MVP features"
+    },
+    {
+      "step": 22,
+      "dataset": "Neighbours",
+      "issue": "Short gaps in monthly series",
+      "evidence": "Gaps of 1-24 months; 57 country-months filled by carrying the last value forward (at most 3 months)",
+      "decision": "Carry forward only (uses the past, never the future); each filled value flagged in nb_<country>_<crop>_filled. Longer gaps stay empty for the train-only imputer. Months still empty (2008-01 to 2026-08): {'nb_bdi_beans_usd_kg': 6, 'nb_cod_maize_usd_kg': 4, 'nb_ken_beans_usd_kg': 4, 'nb_ken_maize_usd_kg': 7, 'nb_tza_beans_usd_kg': 137, 'nb_tza_maize_usd_kg': 137, 'nb_uga_beans_usd_kg': 9, 'nb_uga_maize_usd_kg': 24}"
+    },
+    {
+      "step": 23,
+      "dataset": "Pink Sheet",
+      "issue": "Series wb_sorghum_usd_mt stops early",
+      "evidence": "Last value 2020-08, before the end of the test period",
+      "decision": "Dropped: a feature that is missing in the test period cannot be used"
+    },
+    {
+      "step": 24,
+      "dataset": "Pink Sheet",
+      "issue": "Wide global table",
+      "evidence": "71 commodities from 1960; missing values shown as a special character",
+      "decision": "Keep 6 series relevant to food prices and transport/fertilizer costs; special characters become empty (0 empty cells after 2006)"
+    },
+    {
+      "step": 25,
+      "dataset": "Calendar",
+      "issue": "Farming seasons not in any dataset",
+      "evidence": "Prices usually fall at harvest and rise in the lean season; no file states the season",
+      "decision": "Add cal_season (A Sep-Feb, B Mar-Jun, C Jul-Aug), cal_is_harvest (Dec-Feb, Jun-Jul) and cal_is_lean (Mar-May, Sep-Nov) from the FEWS NET Rwanda seasonal calendar. Fixed by month, so no leakage"
+    },
+    {
+      "step": 26,
+      "dataset": "Joined table",
+      "issue": "One table for modelling",
+      "evidence": "108 markets x 252 months (2006-01 to 2026-12) = 27,216 rows; no duplicate market-months",
+      "decision": "Rainfall and NDVI joined by district code; CPI, exchange rate, neighbour and global prices joined by month"
+    }
+  ]
+}
