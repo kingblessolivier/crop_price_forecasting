@@ -35,16 +35,16 @@ Food prices in Rwandan markets change sharply with harvest seasons, rainfall and
 
 | In scope | Out of scope |
 | --- | --- |
-| 3 staple crops: **maize, dry beans, Irish potatoes** | All 65 commodities |
+| 2 staple crops: **maize and dry beans** | All 65 commodities (Irish potatoes and others can be added later) |
 | Retail prices in non-camp markets | Wholesale prices; refugee-camp markets (flagged, kept for later) |
 | One-month-ahead forecast | Long-range forecasts (6–12 months) |
 | A simple API that returns a forecast | A full mobile app or SMS service |
 
-These 3 crops are chosen because they are national staples, have the longest histories (about 5,800–6,200 rows each, about 100 markets) and have data in every split, including 2025–2026.
+These 2 crops are chosen because they are the main national staples, have among the longest histories (about 5,800–6,200 rows each in non-camp markets, about 100 markets) and have data in every split, including 2025–2026. Keeping the MVP to two crops follows the course advice to keep the first version small.
 
 ### 1.5 SMART objectives
 
-1. **Specific:** predict next-month retail price per kg for maize, beans and Irish potatoes in each surveyed market.
+1. **Specific:** predict next-month retail price per kg for maize and dry beans in each surveyed market.
 2. **Measurable:** report MAE and RMSE in RWF/kg on a held-out test period (January 2025 onward).
 3. **Achievable:** use classical models (naive baselines, linear regression, then tree models) on public data.
 4. **Relevant:** the target users act on monthly prices.
@@ -193,7 +193,7 @@ These staple crops have the longest and most complete price histories, which mak
 | Rows removed | 669 (wholesale only) |
 | Outliers flagged | 574 (0.4%) |
 
-Key finding: **our 3 MVP crops are very clean.** Maize has 1 flagged outlier, dry beans 0 and Irish potatoes 1. Most outliers are vegetables and fruit (zucchini 117, guava 67, cabbage 52, spinach 48). They are often close to ⅓ of the median, which suggests a price per piece recorded as a price per kg.
+Key finding: **our 2 MVP crops are very clean.** Maize has 1 flagged outlier and dry beans 0. Most outliers are vegetables and fruit (zucchini 117, guava 67, cabbage 52, spinach 48). They are often close to ⅓ of the median, which suggests a price per piece recorded as a price per kg.
 
 ---
 
@@ -213,7 +213,6 @@ MVP crops, non-camp markets:
 | --- | --- | --- | --- | --- |
 | Maize | 5,269 | 198 | 344 | 26 |
 | Dry beans | 5,678 | 201 | 354 | 27 |
-| Irish potatoes | 5,430 | 158 | 223 | 23 |
 
 ### 6.1 Deliverables produced
 
