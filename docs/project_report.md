@@ -1,12 +1,71 @@
 # Crop Price Forecasting in Rwanda — Project Report
 
-This document records each step of the project: what was done, why, and what we found. It is updated as the work progresses.
+This document records each step of the project: what was done, why, and what we found. It is updated as the work progresses and follows the PACE Applied AI course workflow: define problem → prepare data → train baseline → build API → test & present.
+
+| Course step | Status | Section |
+| --- | --- | --- |
+| Class 1 — Choosing the right problem | Done | 1 |
+| Class 2 — Data preparation | Done (main dataset) | 2–6 |
+| Class 3 — Baseline model | Next | 7 |
 
 ---
 
-## 1. Project goal
+## 1. AI Project Problem Brief (Class 1)
 
-Forecast monthly retail prices of key food crops in Rwandan markets. Accurate forecasts help farmers decide when to sell, help traders plan stock, and help policymakers spot food price shocks early.
+### 1.1 Users
+
+- **Farmers**, who decide when to sell their harvest.
+- **Traders**, who decide how much stock to buy and where.
+- **Policymakers and NGOs** (e.g. MINAGRI, WFP), who need early warning of food price shocks.
+
+### 1.2 Problem statement
+
+Food prices in Rwandan markets change sharply with harvest seasons, rainfall and trade. Farmers and traders usually decide using last month's price or word of mouth, which leads to selling at the wrong time and to late responses to price spikes. We want to give them a data-based estimate of next month's price.
+
+### 1.3 AI task
+
+| Item | Definition |
+| --- | --- |
+| Task type | Supervised **regression** (time-series forecasting) |
+| Input | Past monthly prices of the crop in the market, month of year, market location, and (later) rainfall, vegetation index, inflation and exchange rate |
+| Output | Predicted **retail price (RWF/kg) next month** for one crop in one market |
+| Data | WFP market price data for Rwanda, 2008–2026 (cleaned), plus supporting datasets |
+
+### 1.4 Scope (MVP)
+
+| In scope | Out of scope |
+| --- | --- |
+| 3 staple crops: **maize, dry beans, Irish potatoes** | All 65 commodities |
+| Retail prices in non-camp markets | Wholesale prices; refugee-camp markets (flagged, kept for later) |
+| One-month-ahead forecast | Long-range forecasts (6–12 months) |
+| A simple API that returns a forecast | A full mobile app or SMS service |
+
+These 3 crops are chosen because they are national staples, have the longest histories (about 5,800–6,200 rows each, about 100 markets) and have data in every split, including 2025–2026.
+
+### 1.5 SMART objectives
+
+1. **Specific:** predict next-month retail price per kg for maize, beans and Irish potatoes in each surveyed market.
+2. **Measurable:** report MAE and RMSE in RWF/kg on a held-out test period (January 2025 onward).
+3. **Achievable:** use classical models (naive baselines, linear regression, then tree models) on public data.
+4. **Relevant:** the target users act on monthly prices.
+5. **Time-bound:** working prototype with API within the 2-week project.
+
+### 1.6 Success criteria
+
+- The learned model has **lower MAE than the naive "last month's price" baseline** on the test period.
+- Errors are reported per crop, so users can see where the model is reliable.
+- The whole pipeline reruns from raw data with one command and gives the same numbers.
+
+### 1.7 Constraints, risks and ethics
+
+| Type | Point |
+| --- | --- |
+| Constraint | Data is monthly and has gaps (coverage drop in 2016; not every market every month) |
+| Constraint | Two-week timeline, so the model must stay simple |
+| Risk | Sudden shocks (drought, border closures, COVID-19) are hard to predict from past prices |
+| Risk | Data-entry errors in the source (see Section 4.3) |
+| Ethics | A wrong forecast could cause a farmer to sell at a bad time. Forecasts must be shown with their typical error and presented as guidance, not advice |
+| Ethics | Data is public and aggregated by market; it contains no personal data |
 
 ---
 
@@ -41,6 +100,7 @@ Forecast monthly retail prices of key food crops in Rwandan markets. Accurate fo
 
 - Created a Git repository and committed all raw data unchanged, so every later step can be traced back to the original files.
 - Added a `.gitignore` to keep Python cache files and secret files out of the repository.
+- Added `requirements.txt` with exact package versions (Python 3.12.10, pandas 3.1.0, numpy 2.5.4, scikit-learn 1.9.1) so anyone can rebuild the same environment.
 
 ---
 
@@ -69,11 +129,11 @@ Before cleaning, we examined the main WFP dataset to understand its structure an
 
 ### 4.3 Problems found
 
-1. **Thin early data.** Only 162 rows exist before 2008, all from the Kigali market and only for maize, beans and rice. Regular data collection starts in 2008.
-2. **Drop in 2016.** 2016 has only 610 rows, compared with about 27,000 in 2015. Coverage falls from 2016 onward because fewer markets were surveyed.
-3. **Averaged values.** 9,688 rows (from June 2020) are WFP averages rather than directly observed prices. Most come from refugee-camp markets (Mahama, Kiziba, Kigeme, Nyabiheke, Mugombwa).
-4. **Duplicate market names.** Some places appear twice: for example "Mugombwa" and "Mugombwa (Camp)".
-5. **Outliers.** About 300 cases where a price changes by more than 3 times from one month to the next. Examples of likely data-entry errors:
+1. **Thin early data.** Only 162 rows exist before 2008. All are wholesale prices from Kigali, for maize, beans and rice only. Retail data starts in January 2008.
+2. **Drop in 2016.** 2016 has only 574 retail rows, compared with about 27,000 in 2015. Fewer markets were surveyed from 2016 onward.
+3. **Averaged values.** 9,688 rows (from June 2020) are WFP averages rather than directly observed prices. Most come from refugee-camp markets.
+4. **Camp and town markets with similar names.** "Kigeme" and "Kigeme (Camp)", or "Mugombwa" and "Mugombwa (Camp)", look like duplicates. A check of the market IDs showed they are **different markets**: a host town and the refugee camp next to it. They are kept apart.
+5. **Outliers.** Some prices are far from those in other markets in the same month. Examples of likely data-entry errors:
    - a charcoal sack at 450 RWF when the national median was 5,000 RWF;
    - a goat at 90,250 RWF when the median was 19,027 RWF;
    - maize flour at 147 RWF/kg when the median was 294 RWF/kg.
@@ -95,9 +155,90 @@ These staple crops have the longest and most complete price histories, which mak
 
 ---
 
-## 5. Next steps
+## 5. Data cleaning (Class 2)
 
-- Data cleaning: set the start year, handle averaged and camp-market rows, flag outliers, standardise names.
-- Clean and align the supporting datasets to a monthly, province-level calendar.
-- Exploratory data analysis: trends, seasonality, regional differences.
-- Build and compare forecasting models.
+### 5.1 Rules we followed (from the course)
+
+- **Never edit raw data.** The script reads the raw file and writes new files to `Data/processed/`.
+- **No silent changes.** Every decision is written to a data-quality log as *issue → evidence → decision*.
+- **Flag outliers, do not delete them.** A flagged value may be a real price shock; the model step decides how to treat it.
+- **Drop only confirmed exact duplicates.**
+- **No imputation at this stage.** Filling gaps uses information from other months. It is done later, inside the model pipeline, fitted on training data only, to avoid data leakage.
+- **Reproducible.** One command rebuilds everything: `python src/data/clean_wfp.py`. The raw file's SHA-256 checksum and the package versions are saved with the output.
+
+### 5.2 What the cleaning script does
+
+| Step | Action | Rows affected |
+| --- | --- | --- |
+| 1 | Check exact duplicates and key duplicates | 0 found |
+| 2 | Check missing values and non-positive prices | 0 found |
+| 3 | Convert dates to monthly periods (first day of month) | all |
+| 4 | Keep retail prices only (wholesale: 2 markets, 3 crops) | 669 removed |
+| 5 | Start the data in January 2008 | 0 (already done by step 4) |
+| 6 | Add clean snake_case names (`beans_dry`, `potatoes_irish`) | all |
+| 7 | Flag refugee-camp markets (`is_camp`) | 10,304 flagged |
+| 8 | Flag WFP-averaged prices (`is_aggregate`) | 9,688 flagged |
+| 9 | Flag outliers: price more than 3× or less than ⅓ of the national median for the same crop and month (`flag_outlier`) | 574 flagged |
+| 10 | Flag sudden jumps: price more than 3× different from the previous observation in the same market (`flag_jump`) | 287 flagged |
+| 11 | Assign chronological train / validation / test split | all |
+
+**Why this outlier rule:** an earlier test with a statistical z-score flagged about 1,500 rows, many of them normal prices (e.g. rice at 633 vs 600 RWF). Comparing each price with the median of other markets in the **same month** is simple to explain, catches the real errors, and uses no future information.
+
+### 5.3 Results
+
+| Measure | Value |
+| --- | --- |
+| Raw rows | 157,793 |
+| Clean rows | 157,124 |
+| Rows removed | 669 (wholesale only) |
+| Outliers flagged | 574 (0.4%) |
+
+Key finding: **our 3 MVP crops are very clean.** Maize has 1 flagged outlier, dry beans 0 and Irish potatoes 1. Most outliers are vegetables and fruit (zucchini 117, guava 67, cabbage 52, spinach 48). They are often close to ⅓ of the median, which suggests a price per piece recorded as a price per kg.
+
+---
+
+## 6. Train / validation / test split
+
+The data is split **by time**, never randomly. A random split would let the model "see the future" during training.
+
+| Split | Period | Rows (all crops) | Purpose |
+| --- | --- | --- | --- |
+| Train | Jan 2008 – Dec 2023 | 146,004 | Fit the model |
+| Validation | Jan 2024 – Dec 2024 | 4,206 | Choose model settings |
+| Test | Jan 2025 – Aug 2026 | 6,914 | Final, untouched evaluation |
+
+MVP crops, non-camp markets:
+
+| Crop | Train | Validation | Test | Markets in test |
+| --- | --- | --- | --- | --- |
+| Maize | 5,269 | 198 | 344 | 26 |
+| Dry beans | 5,678 | 201 | 354 | 27 |
+| Irish potatoes | 5,430 | 158 | 223 | 23 |
+
+### 6.1 Deliverables produced
+
+| File | Content |
+| --- | --- |
+| `src/data/clean_wfp.py` | Reproducible cleaning script |
+| `Data/processed/wfp_prices_clean.csv` | Cleaned dataset with flags and split column |
+| `Data/processed/series_coverage.csv` | Coverage of each market × crop series |
+| `Data/processed/wfp_clean_metadata.json` | Checksum, versions, parameters, full decision log |
+| `docs/data_quality_log.md` | Data-quality log (issue → evidence → decision) |
+| `docs/data_dictionary.md` | Meaning of every column in the cleaned dataset |
+
+### 6.2 Known limitations
+
+- 2016 is almost empty, so price histories have a gap. Lag features must not bridge it silently.
+- After 2016 only about 25–30 markets per crop are surveyed each month, so the test set is smaller than the training set.
+- Some vegetable prices may use a mixed unit (per piece vs per kg). This does not affect the MVP crops.
+
+---
+
+## 7. Next steps
+
+- **Class 3 — Baseline model:**
+  - Naive baselines: last month's price, and the price in the same month last year.
+  - Simple learned baseline: linear regression on lagged prices and month of year, inside a scikit-learn pipeline fitted on training data only.
+  - Compare MAE and RMSE on the validation and test periods.
+- Clean and align the supporting datasets (rainfall, NDVI, CPI, exchange rate) to a monthly, province-level calendar.
+- Feature engineering and better models, then the API, testing and the final presentation.
