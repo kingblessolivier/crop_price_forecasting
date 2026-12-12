@@ -6,7 +6,8 @@ This document records each step of the project: what was done, why, and what we 
 | --- | --- | --- |
 | Class 1 — Choosing the right problem | Done | 1 |
 | Class 2 — Data preparation | Done (main dataset) | 2–6 |
-| Class 3 — Baseline model | Next | 7 |
+| Class 3 — Baseline model | Done | 7 |
+| Class 4 — Better features and models | Next | 8 |
 
 ---
 
@@ -233,11 +234,72 @@ MVP crops, non-camp markets:
 
 ---
 
-## 7. Next steps
+## 7. Baseline models (Class 3)
 
-- **Class 3 — Baseline model:**
-  - Naive baselines: last month's price, and the price in the same month last year.
-  - Simple learned baseline: linear regression on lagged prices and month of year, inside a scikit-learn pipeline fitted on training data only.
-  - Compare MAE and RMSE on the validation and test periods.
+### 7.1 What a baseline is
+
+A baseline is the simplest reasonable way to make the prediction. It tells us what "good" means: a model is only useful if it beats the baseline.
+
+Task: predict next month's retail price (RWF/kg) of maize and dry beans in each market outside the refugee camps.
+
+| Model | Rule | Type |
+| --- | --- | --- |
+| Mean | Average training price of the crop | Naive (weakest reference) |
+| Last value | Next month = most recent price | Naive (how farmers and traders guess today) |
+| Seasonal naive | Next month = price in the same month last year | Naive (captures harvest seasons) |
+| Linear regression | Weighted sum of recent prices and month of year | Simple learned model |
+
+### 7.2 How we kept the test fair
+
+- All models are scored on **exactly the same rows**.
+- Inputs use only information available in the current month, so there is no data leakage.
+- A price is carried forward at most 2 months. Longer gaps, such as the 2016 survey gap, are not bridged.
+- The linear regression runs inside a scikit-learn pipeline: fill missing values with the median → scale → regression. The pipeline is **fitted on training rows only** (2008–2023).
+- Rows per split: maize 5,044 / 184 / 329 and dry beans 5,483 / 186 / 341 (train / validation / test).
+
+### 7.3 Results (test set, January 2025 – August 2026)
+
+| Crop | Model | MAE (RWF/kg) | RMSE (RWF/kg) | Average error |
+| --- | --- | --- | --- | --- |
+| Maize | Mean | 291.1 | 307.8 | 51.7% |
+| Maize | **Last value** | **57.5** | 84.4 | **10.8%** |
+| Maize | Seasonal naive | 110.0 | 140.6 | 20.0% |
+| Maize | Linear regression | 62.6 | **84.0** | 11.3% |
+| Dry beans | Mean | 465.2 | 488.0 | 53.0% |
+| Dry beans | **Last value** | **94.5** | **134.6** | **11.3%** |
+| Dry beans | Seasonal naive | 151.5 | 197.6 | 17.7% |
+| Dry beans | Linear regression | 100.7 | 135.9 | 11.7% |
+
+On the validation year (2024) the linear regression beat last value for maize (MAE 50.6 vs 56.0, 10% better), but not for dry beans (105.8 vs 101.3).
+
+![Maize baseline](figures/baseline_maize.png)
+
+### 7.4 What we learned
+
+1. **Last month's price is a strong baseline.** It is off by about 11% on average. Any model we build must beat roughly 58 RWF/kg for maize and 95 RWF/kg for beans.
+2. **The linear regression predicts too low.** On the test set it is about 31–36 RWF/kg below the actual price on average. It learned from 2008–2023, when prices were lower, and gives `last_price` a weight a little under 1. When prices rise, it lags behind.
+3. **"Same month last year" fails when the price level shifts.** In 2024 prices fell from the 2023 peak, so this rule predicted about 120 RWF/kg too high for maize.
+4. **The mean is useless for forecasting.** Median prices nearly tripled between 2008 and 2025 (maize 190 → 525 RWF/kg, beans 301 → 829 RWF/kg), so a single average is far from recent prices.
+5. **The biggest errors are sudden jumps.** For example, dry beans in Gatore went from 650 to 1,175 RWF/kg in April 2026. No model using past prices alone can foresee these.
+
+### 7.5 Deliverables produced
+
+| File | Content |
+| --- | --- |
+| `src/models/baseline.py` | Reproducible baseline script |
+| `docs/baseline_report.md` | Full baseline report: metrics, error analysis, coefficients |
+| `docs/figures/baseline_*.png` | Actual vs predicted price charts |
+| `reports/baseline_metrics.csv` | All metrics per crop, split and model |
+| `reports/baseline_predictions.csv` | Every prediction, for error analysis |
+| `models/baseline_lr_*.joblib` | Saved linear regression pipelines (for the API) |
+
+---
+
+## 8. Next steps
+
+- **Class 4 — Better features and models:**
+  - Predict the **change** from last month (or the ratio) instead of the price level, to remove the low bias.
+  - Add the national median price, inflation (CPI), rainfall and vegetation index as features.
+  - Try tree-based models and compare all of them against the last-value baseline.
 - Clean and align the supporting datasets (rainfall, NDVI, CPI, exchange rate) to a monthly, province-level calendar.
-- Feature engineering and better models, then the API, testing and the final presentation.
+- Build the API, test it, and prepare the final presentation.

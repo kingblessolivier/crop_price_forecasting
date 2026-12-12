@@ -1,0 +1,68 @@
+{
+  "python": "3.12.10",
+  "pandas": "3.1.0",
+  "numpy": "2.5.4",
+  "scikit_learn": "1.9.1",
+  "seed": 42,
+  "max_gap_months": 2,
+  "features": [
+    "last_price",
+    "months_since_obs",
+    "prev_month_price",
+    "same_month_last_year",
+    "month_sin",
+    "month_cos"
+  ],
+  "rows_per_split": {
+    "maize": {
+      "train": 5044,
+      "test": 329,
+      "validation": 184
+    },
+    "beans_dry": {
+      "train": 5483,
+      "test": 341,
+      "validation": 186
+    }
+  },
+  "seasonal_fallback_share": {
+    "maize": {
+      "train": 0.2434575733544806,
+      "validation": 0.21739130434782605,
+      "test": 0.20972644376899696
+    },
+    "beans_dry": {
+      "train": 0.22159401787342692,
+      "validation": 0.20967741935483875,
+      "test": 0.2082111436950147
+    }
+  },
+  "linear_regression": {
+    "maize": {
+      "intercept": 256.117916336241,
+      "coefficients": {
+        "last_price": 79.25987427589696,
+        "months_since_obs": 1.2459761574684798,
+        "prev_month_price": 1.5373120276213559,
+        "same_month_last_year": 6.324132684863552,
+        "month_sin": -11.805676808637994,
+        "month_cos": -1.2479898784113013,
+        "missingindicator_prev_month_price": 0.3451356026679081,
+        "missingindicator_same_month_last_year": 0.14069727355117756
+      }
+    },
+    "beans_dry": {
+      "intercept": 391.998274667153,
+      "coefficients": {
+        "last_price": 162.01507132657974,
+        "months_since_obs": 1.145290058979377,
+        "prev_month_price": -6.039635321447159,
+        "same_month_last_year": -2.189985147099596,
+        "month_sin": -6.5656796700322095,
+        "month_cos": -9.41191949052376,
+        "missingindicator_prev_month_price": 1.6207853897416076,
+        "missingindicator_same_month_last_year": -0.8776523021988669
+      }
+    }
+  }
+}
