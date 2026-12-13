@@ -1,0 +1,8 @@
+id,date,model,target,features,settings,seed,data_version,sklearn,train_mae,cv_mae_2019_2023,validation_mae,test_mae,train_valid_gap,selected
+E00,2026-12-12,Last value (naive baseline),-,none,-,42,features.csv sha256:fd8d58c637ac,1.9.1,35.485265507742,72.93678490530212,78.80197297297298,76.35471641791045,43.31670746523098,False
+E01,2026-12-12,Seasonal naive,-,none,-,42,features.csv sha256:fd8d58c637ac,1.9.1,66.8976660017099,174.27209397757352,259.14783783783787,131.11452238805973,192.25017183612798,False
+E02,2026-12-12,Class 3 linear regression,price level,6 lag/calendar features,fixed (Class 3),42,features.csv sha256:fd8d58c637ac,1.9.1,34.50785599221543,,78.33876837915327,81.9755854505839,43.83091238693783,False
+E03,2026-12-12,Ridge,log change,price + calendar (15),"{""alpha"": 100.0}",42,features.csv sha256:fd8d58c637ac,1.9.1,31.591398807460347,68.06426370569784,73.8331026182876,72.961252686763,42.24170381082725,False
+E04,2026-12-12,Ridge,log change,all (31),"{""alpha"": 100.0}",42,features.csv sha256:fd8d58c637ac,1.9.1,30.85857821981319,69.65349206400168,67.26623123450253,72.67399395802055,36.40765301468934,False
+E05,2026-12-12,Gradient boosting,log change,price + calendar (15),"{""learning_rate"": 0.03, ""max_leaf_nodes"": 15, ""loss"": ""absolute_error""}",42,features.csv sha256:fd8d58c637ac,1.9.1,25.262731035011818,65.70128429947655,65.21742190910615,68.30489869840282,39.95469087409433,False
+E06,2026-12-12,Gradient boosting,log change,all (31),"{""learning_rate"": 0.03, ""max_leaf_nodes"": 15, ""loss"": ""absolute_error""}",42,features.csv sha256:fd8d58c637ac,1.9.1,23.469779558675228,68.40762291244906,63.096624414073254,66.68741126486069,39.626844855398026,True

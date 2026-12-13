@@ -1,0 +1,11 @@
+test,change,mae,expected,observed
+Reference (unchanged test rows),-,66.68741126486069,-,-
+Missing rainfall and NDVI,3 columns set to empty,66.83733045261104,Model still predicts (gradient boosting handles empty values); error rises a little,MAE +0.1 RWF/kg vs reference
+Missing CPI,3 columns set to empty,66.72727863033644,Model still predicts (gradient boosting handles empty values); error rises a little,MAE +0.0 RWF/kg vs reference
+Missing neighbour prices,5 columns set to empty,68.29388872834501,Model still predicts (gradient boosting handles empty values); error rises a little,MAE +1.6 RWF/kg vs reference
+Missing all external data,16 columns set to empty,68.53159614002456,Model still predicts (gradient boosting handles empty values); error rises a little,MAE +1.8 RWF/kg vs reference
+Noisy last price (±5% random),"last price × exp(N(0, 0.05))",69.72911535425003,Error rises roughly in line with the noise,MAE +3.0 RWF/kg vs reference
+Noisy last price (±10% random),"last price × exp(N(0, 0.1))",79.20443210231976,Error rises roughly in line with the noise,MAE +12.5 RWF/kg vs reference
+Extreme price (3× normal),last price multiplied by 3,,Model predicts a fall back toward the national level,Predicted next/last ratio median 0.77 (range 0.66-0.90)
+Unknown market,market never seen in training,,Works if its price history is available,"Model has no market-ID feature (0 market columns), so any market with price history can be scored"
+Invalid price (zero or negative),price <= 0 gives log = NaN / -inf,,Must be rejected before the model,"Model silently returns numbers ([-0.144, 0.013]...). The API must validate price > 0"

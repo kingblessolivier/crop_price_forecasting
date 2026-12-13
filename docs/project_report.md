@@ -436,12 +436,91 @@ MAE is in RWF/kg. The chosen model's average error is **9.4%** of the price, aga
 
 ![Feature importance](figures/feature_importance.png)
 
-### 9.5 Deliverables produced
+### 9.5 Evidence required by the Class 4 rubric
+
+Produced by `python src/models/evaluate.py`. It reads the saved results and model only, so nothing was retrained or re-selected.
+
+#### Hypotheses (written from the baseline's weaknesses)
+
+| ID | Weakness seen in Class 3 | Hypothesis | Result |
+| --- | --- | --- | --- |
+| H1 | Baseline regression predicts 31–36 RWF/kg too low | Predicting the change instead of the level removes the bias | **Supported.** Bias −33 → −10; Ridge alone beats last value (E03) |
+| H2 | Some markets sit far from the national price | Those markets move back toward the national level | **Supported.** Market vs national price is the most important feature |
+| H3 | Prices follow seasons | Seasonal features add signal | **Supported.** Month and last year's seasonal change rank in the top 8 |
+| H4 | Shocks come from weather, inflation, currency, trade | External data lowers error | **Partly.** Better on 2024 and test; worse in 2019–2023 CV (E06 vs E05) |
+| H5 | Price changes are non-linear | Gradient boosting beats Ridge | **Supported.** E05 beats E03 and E06 beats E04 on CV, validation and test |
+
+#### Experiment log
+
+Same rows, same split, seed 42, same data version for every experiment. MAE in RWF/kg.
+
+| ID | Model | Features | Train | CV 2019–23 | Validation 2024 | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| E00 | Last value | — | 35.5 | 72.9 | 78.8 | 76.4 |
+| E01 | Seasonal naive | — | 66.9 | 174.3 | 259.1 | 131.1 |
+| E02 | Class 3 linear regression (level) | 6 | 34.5 | — | 78.3 | 82.0 |
+| E03 | Ridge (change) | price + calendar | 31.6 | 68.1 | 73.8 | 73.0 |
+| E04 | Ridge (change) | all | 30.9 | 69.7 | 67.3 | 72.7 |
+| E05 | Gradient boosting (change) | price + calendar | 25.3 | **65.7** | 65.2 | 68.3 |
+| **E06** | **Gradient boosting (change) — selected** | all | 23.5 | 68.4 | **63.1** | **66.7** |
+
+The full grid of 24 tried settings is in `reports/model_cv_results.csv`, and the log in `reports/experiment_log.csv`.
+
+**Model selection, stated openly.** The rule fixed before testing was "lowest validation MAE", which chose E06. Cross-validation over 2019–2023 preferred the simpler E05. Both beat last value. We did not change the choice after seeing test results, because that would mean tuning on the test set.
+
+#### Overfitting check
+
+The selected model's error is 23.5 on training and 63.1 on validation. That gap looks large, but last value, which learns nothing, shows the same gap (35.5 → 78.8): prices in 2024 are much higher and move more than in 2008–2023, so errors in RWF are bigger. The model's gap (39.6) is no larger than last value's (43.3). Settings also chose the most cautious options: the smallest trees, the slower learning rate, and the strongest Ridge penalty. **We see no sign of serious overfitting.**
+
+#### Error by slice (test set, chosen model vs last value)
+
+| Slice | Model MAE | Last value MAE | Model better by |
+| --- | --- | --- | --- |
+| Maize | 52.5 | 57.5 | 9% |
+| Dry beans | 80.3 | 94.5 | 15% |
+| Southern Province | 43.3 | 55.5 | 22% |
+| Eastern Province | 73.7 | 88.0 | 16% |
+| Western Province | 94.7 | 90.4 | **−5% (worse)** |
+| Last survey 1–2 months ago | 88.4 | 122.8 | 28% |
+| Price moved less than 5% | 33.8 | 10.7 | **worse** |
+| Price moved 15–30% | 105.6 | 145.4 | 27% |
+| Price moved more than 30% | 199.3 | 281.9 | 29% |
+
+What this shows:
+
+- The model gains most when prices move a lot, or when a market was not surveyed last month.
+- In calm months, last value is almost exact, and the model's small predicted changes add some error. Over the whole test period the model still comes out clearly ahead.
+- **The model is slightly worse in Western Province** (138 test rows). This is a known limitation to investigate, for example Lake Kivu trade with DR Congo.
+- Full tables for validation and test are in `docs/class4_evaluation.md`.
+
+#### Robustness tests (saved model, test rows)
+
+| Test | Result |
+| --- | --- |
+| Missing rainfall and NDVI | Still predicts; MAE +0.1 |
+| Missing CPI | Still predicts; MAE +0.0 |
+| Missing neighbour prices | Still predicts; MAE +1.6 |
+| Missing all external data | Still predicts; MAE +1.8 (66.7 → 68.5) |
+| Last price with ±5% random noise | MAE +3.0 |
+| Last price with ±10% random noise | MAE +12.5 |
+| Extreme price (3× normal) | Predicts a fall back toward normal (next/last ratio 0.66–0.90) |
+| Market never seen in training | Works: the model uses no market ID, only price history |
+| Zero or negative price | **Model silently returns a number.** The API must reject prices ≤ 0 |
+
+Main points:
+
+- The model degrades gracefully when external data is missing. It depends mostly on accurate recent prices.
+- Input validation is a requirement for the API (Class 5).
+
+### 9.6 Deliverables produced
 
 | File | Content |
 | --- | --- |
 | `src/features/build_features.py` | Builds the feature table with safe lags |
 | `src/models/train.py` | Cross-validation, tuning, model comparison and final model |
+| `src/models/evaluate.py` | Hypotheses, experiment log, overfitting check, error slices, robustness tests |
+| `docs/class4_evaluation.md` | Generated Class 4 evidence (full tables) |
+| `reports/experiment_log.csv`, `reports/slice_errors.csv`, `reports/robustness.csv` | Evidence data |
 | `Data/processed/features.csv` | Feature table (11,567 rows) |
 | `docs/model_report.md` | Full results, tuned settings, error analysis |
 | `reports/model_*.csv`, `reports/feature_importance.csv` | All metrics, predictions and importance |
@@ -451,6 +530,7 @@ MAE is in RWF/kg. The chosen model's average error is **9.4%** of the price, aga
 
 ## 10. Next steps
 
-- **API:** a small web service that takes a crop and a market and returns next month's forecast with its typical error.
+- **API:** a small web service that takes a crop and a market and returns next month's forecast with its typical error. It must reject invalid inputs (price ≤ 0, unknown crop) before calling the model.
 - **Testing:** unit tests for the cleaning, features and API; check that rerunning the pipeline reproduces the same numbers.
+- **Investigate Western Province**, the only region where the model does not beat last value.
 - **Presentation:** slides built from this report.

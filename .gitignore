@@ -13,3 +13,7 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# Course material (instructor slides)
+*.pptx
+*.pdf
